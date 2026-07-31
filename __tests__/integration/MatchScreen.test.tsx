@@ -116,8 +116,8 @@ describe('MatchScreen', () => {
     it('muestra los nombres de los equipos', () => {
       const props = { ...createDefaultProps(), homeName: 'RAVENS', awayName: 'PATRIOTS' };
       render(<MatchScreen {...props} />);
-      expect(screen.getByText('RAVENS')).toBeTruthy();
-      expect(screen.getByText('PATRIOTS')).toBeTruthy();
+      expect(screen.getByDisplayValue('RAVENS')).toBeTruthy();
+      expect(screen.getByDisplayValue('PATRIOTS')).toBeTruthy();
     });
 
     it('muestra el marcador del equipo local como "00" cuando homeScore=0', () => {

@@ -10,7 +10,13 @@ module.exports = {
     '^@/(.*)$': '<rootDir>/$1',
     '^@expo/vector-icons$': '<rootDir>/__mocks__/@expo/vector-icons.js',
     '^@expo/vector-icons/(.*)$': '<rootDir>/__mocks__/@expo/vector-icons.js',
-    '^test-renderer$': '<rootDir>/node_modules/react-test-renderer',
-    '^test-renderer/(.*)$': '<rootDir>/node_modules/react-test-renderer/$1',
   },
+  collectCoverageFrom: [
+    'app/**/*.{ts,tsx}',
+    'components/**/*.{ts,tsx}',
+    'constants/**/*.{ts,tsx}',
+    'hooks/**/*.{ts,tsx}',
+    '!**/node_modules/**',
+  ],
+  coverageReporters: ['text', 'lcov', 'clover'],
 };
