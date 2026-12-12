@@ -18,6 +18,23 @@ npm install
 npx expo start
 ```
 
+## Versión web (GitHub Pages)
+
+Cada push a `main` compila la web y la publica con GitHub Actions
+(`.github/workflows/deploy-web.yml`). Funciona sin conexión una vez cargada.
+
+Configuración inicial (una sola vez): en el repositorio, **Settings → Pages →
+Build and deployment → Source: GitHub Actions**.
+
+Para instalarla en Android: abre la URL en Chrome → menú ⋮ → **Añadir a pantalla
+de inicio** (o **Instalar aplicación**).
+
+Compilar la web en local:
+
+```bash
+EXPO_BASE_URL=/FlagFootballScoreboard npm run build:web   # genera dist/
+```
+
 ## Estructura
 
 ```

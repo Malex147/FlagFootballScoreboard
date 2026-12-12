@@ -23,7 +23,7 @@
       "package": "com.anonymous.FlagFootballScoreboard"
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [

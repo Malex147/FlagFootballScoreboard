@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
+import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as NavigationBar from 'expo-navigation-bar';
@@ -12,6 +13,13 @@ import { SettingsProvider, useSettings } from '@/state/settings';
 
 function ThemedStack() {
   const { scheme, colors } = useSettings();
+
+  // Web build: register the service worker so the app works offline once installed.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || __DEV__ || !('serviceWorker' in navigator)) return;
+    const base = (Constants.expoConfig?.experiments?.baseUrl ?? '').replace(/\/$/, '');
+    navigator.serviceWorker.register(`${base}/sw.js`).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (Platform.OS === 'android') {
