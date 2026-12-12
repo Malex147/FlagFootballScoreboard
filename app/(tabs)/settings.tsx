@@ -16,22 +16,22 @@ export default function SettingsScreen() {
     <Screen>
       <ScreenHeader title="Ajustes" />
 
-      <SectionLabel>Apariencia</SectionLabel>
+      <SectionLabel>Aspecto</SectionLabel>
       <Card>
         <View style={{ gap: Space.sm }}>
-          <Txt weight="600">Tema</Txt>
+          <Txt weight="bold">Luz del campo</Txt>
           <Segmented<ThemePref>
             value={settings.theme}
             onChange={(theme) => update({ theme })}
             options={[
-              { value: 'system', label: 'Sistema' },
-              { value: 'dark', label: 'Oscuro' },
-              { value: 'light', label: 'Claro' },
+              { value: 'light', label: 'De día' },
+              { value: 'dark', label: 'De noche' },
+              { value: 'system', label: 'Automático' },
             ]}
           />
         </View>
         <View style={{ gap: Space.sm }}>
-          <Txt weight="600">Tamaño del texto</Txt>
+          <Txt weight="bold">Tamaño del texto</Txt>
           <Segmented<FontScale>
             value={settings.fontScale}
             onChange={(fontScale) => update({ fontScale })}
@@ -55,16 +55,16 @@ export default function SettingsScreen() {
       <Card style={{ gap: Space.sm }}>
         <ToggleRow
           label="Pedir dorsal al anotar"
-          hint="Si está apagado, puedes añadirlo después desde la última jugada."
+          hint="Si lo apagas, puedes ponerlo después desde la última jugada."
           value={settings.askPlayerNumber}
           onChange={(askPlayerNumber) => update({ askPlayerNumber })}
         />
         <Divider />
-        <ToggleRow label="Vibración" value={settings.haptics} onChange={(haptics) => update({ haptics })} />
+        <ToggleRow label="Vibración" hint="Solo en la app instalada, no en el navegador." value={settings.haptics} onChange={(haptics) => update({ haptics })} />
         <Divider />
         <ToggleRow
-          label="Mantener pantalla encendida"
-          hint="Solo en la pantalla del marcador."
+          label="Pantalla siempre encendida"
+          hint="Mientras estás en el marcador."
           value={settings.keepAwake}
           onChange={(keepAwake) => update({ keepAwake })}
         />
@@ -73,21 +73,21 @@ export default function SettingsScreen() {
       <SectionLabel>Datos</SectionLabel>
       <Card style={{ gap: Space.sm }}>
         <Button
-          label={saved.length ? `Borrar historial (${saved.length})` : 'Historial vacío'}
-          icon="trash-outline"
+          label={saved.length ? `Borrar todas las actas (${saved.length})` : 'No hay actas guardadas'}
+          icon="trash"
           variant="ghost"
           disabled={saved.length === 0}
           onPress={() => setConfirmClear(true)}
         />
         <Button
-          label="Reglamento IFAF de flag football"
-          icon="open-outline"
+          label="Reglamento IFAF"
+          icon="link"
           variant="ghost"
           onPress={() => Linking.openURL('https://www.americanfootball.sport/ifaf-rules/')}
         />
       </Card>
 
-      <Txt muted center size={12} style={{ marginTop: Space.md }}>
+      <Txt muted center size={13} style={{ marginTop: Space.md }}>
         {`FlagScore ${Constants.expoConfig?.version ?? ''}`}
       </Txt>
 
@@ -95,8 +95,8 @@ export default function SettingsScreen() {
         visible={confirmClear}
         onClose={() => setConfirmClear(false)}
         onConfirm={clearSaved}
-        title="¿Borrar todo el historial?"
-        message={`Se eliminarán ${saved.length} actas guardadas. No se puede deshacer.`}
+        title="¿Borrar todas las actas?"
+        message={`Se borrarán ${saved.length} actas y no se pueden recuperar.`}
         confirmLabel="Borrar todo"
       />
     </Screen>

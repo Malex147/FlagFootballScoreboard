@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
-import { Radius, Space, TeamColors } from '@/constants/theme';
+import { Fonts, Radius, Space, TeamColors } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/state/settings';
+import { Icon } from './icons';
 import { Txt } from './ui';
 
 interface TeamEditorProps {
@@ -21,19 +21,19 @@ export function TeamEditor({ label, name, color, placeholder, onChangeName, onCh
   const { colors, fs } = useSettings();
   return (
     <View style={styles.wrap}>
-      <Txt size={12} weight="700" muted caps>{label}</Txt>
-      <View style={[styles.inputRow, { backgroundColor: colors.surfaceHigh, borderColor: color }]}>
-        <View style={[styles.dot, { backgroundColor: color }]} />
+      <Txt display size={18}>{label}</Txt>
+      <View style={[styles.inputRow, { backgroundColor: color, borderColor: colors.chalk }]}>
+        <Icon name="pennant" size={24} color="#FFFFFF" fill="#FFFFFF" />
         <TextInput
           value={name}
           onChangeText={onChangeName}
           placeholder={placeholder}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor="rgba(255,255,255,0.7)"
           maxLength={20}
           autoCapitalize="characters"
           autoFocus={autoFocus}
           selectTextOnFocus
-          style={[styles.input, { color: colors.text, fontSize: fs(18) }]}
+          style={[styles.input, { color: '#FFFFFF', fontSize: fs(22) }]}
         />
       </View>
       <View style={styles.swatches}>
@@ -47,9 +47,9 @@ export function TeamEditor({ label, name, color, placeholder, onChangeName, onCh
               accessibilityState={{ selected }}
               hitSlop={4}
               onPress={() => { haptic('light'); onChangeColor(c.value); }}
-              style={[styles.swatch, { backgroundColor: c.value }, selected && { borderColor: colors.text }]}
+              style={[styles.swatch, { backgroundColor: c.value, borderColor: selected ? colors.accent : 'rgba(255,255,255,0.6)' }]}
             >
-              {selected ? <Ionicons name="checkmark" size={16} color="#FFFFFF" /> : null}
+              {selected ? <Icon name="check" size={16} color="#FFFFFF" strokeWidth={3} /> : null}
             </Pressable>
           );
         })}
@@ -60,24 +60,8 @@ export function TeamEditor({ label, name, color, placeholder, onChangeName, onCh
 
 const styles = StyleSheet.create({
   wrap: { gap: Space.sm },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: Radius.md,
-    borderWidth: 2,
-    paddingHorizontal: Space.md,
-    gap: Space.sm,
-  },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  input: { flex: 1, paddingVertical: Space.md, fontWeight: '800', letterSpacing: 0.5 },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  swatch: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 2,
-    borderColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  inputRow: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.md, borderWidth: 2.5, paddingHorizontal: Space.md, gap: Space.sm },
+  input: { flex: 1, paddingVertical: Space.sm + 2, fontFamily: Fonts.display, letterSpacing: 0.5 },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 2.5, alignItems: 'center', justifyContent: 'center' },
 });

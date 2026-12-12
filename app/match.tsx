@@ -5,6 +5,7 @@ import { Modal, Platform, ScrollView, StyleSheet, View, useWindowDimensions } fr
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventList } from '@/components/event-list';
+import { FieldBackground } from '@/components/field';
 import { DownSelector, LastPlay, ScorePad, Scoreboard } from '@/components/match/board';
 import { ClockDialog, EditTeamDialog, MenuDialog, PhaseDialog, PlayerNumberDialog } from '@/components/match/dialogs';
 import { OvertimePanel } from '@/components/match/overtime';
@@ -57,8 +58,8 @@ export default function MatchScreen() {
     }
   }, [match, running, remaining, dispatch]);
 
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.bg }} />;
-  if (!match) return leaving ? <View style={{ flex: 1, backgroundColor: colors.bg }} /> : <Redirect href="/" />;
+  if (!loaded) return <View style={{ flex: 1, backgroundColor: colors.stripeA }} />;
+  if (!match) return leaving ? <View style={{ flex: 1, backgroundColor: colors.stripeA }} /> : <Redirect href="/" />;
 
   const phaseDialogVisible = phase !== 'playing' && dismissedPhase !== phase;
   const isOt = match.period === 3;
@@ -100,10 +101,10 @@ export default function MatchScreen() {
 
   const phaseBanner = phase !== 'playing' && !phaseDialogVisible ? (
     <Card style={styles.banner}>
-      <Txt weight="700" style={{ flex: 1 }}>
+      <Txt display size={20} style={{ flex: 1 }}>
         {phase === 'halftime' ? 'Descanso' : phase === 'regulation_end' ? 'Tiempo cumplido' : 'Partido terminado'}
       </Txt>
-      <Button label="Continuar" variant="accent" icon="arrow-forward" onPress={() => setDismissedPhase(null)} />
+      <Button label="Continuar" variant="accent" icon="arrow-right" onPress={() => setDismissedPhase(null)} />
     </Card>
   ) : null;
 
@@ -134,15 +135,17 @@ export default function MatchScreen() {
 
   const header = (
     <View style={styles.header}>
-      <IconButton icon="chevron-back" label="Volver al inicio" onPress={() => router.navigate('/')} />
+      <IconButton icon="chevron-left" label="Volver al inicio" onPress={() => router.navigate('/')} />
       <View style={{ flex: 1 }} />
-      <IconButton icon="list" label="Ver jugadas" onPress={() => setLogOpen(true)} badge={match.events.length || undefined} />
-      <IconButton icon="ellipsis-horizontal" label="Opciones del partido" onPress={() => setMenuOpen(true)} />
+      <IconButton icon="clipboard" label="Ver jugadas" onPress={() => setLogOpen(true)} badge={match.events.length || undefined} />
+      <IconButton icon="dots" label="Opciones del partido" onPress={() => setMenuOpen(true)} />
     </View>
   );
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom', 'left', 'right']}>
+    <View style={{ flex: 1 }}>
+    <FieldBackground />
+    <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom', 'left', 'right']}>
       {settings.keepAwake ? <KeepAwake /> : null}
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {header}
@@ -210,15 +213,15 @@ export default function MatchScreen() {
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
         items={[
-          { icon: 'create-outline', label: `Editar ${match.home.name}`, onPress: () => afterModal(() => setEditTeam('home')) },
-          { icon: 'create-outline', label: `Editar ${match.away.name}`, onPress: () => afterModal(() => setEditTeam('away')) },
+          { icon: 'edit', label: `Editar ${match.home.name}`, onPress: () => afterModal(() => setEditTeam('home')) },
+          { icon: 'edit', label: `Editar ${match.away.name}`, onPress: () => afterModal(() => setEditTeam('away')) },
           ...(!isOt && phase === 'playing'
             ? [
-                { icon: 'timer-outline' as const, label: 'Ajustar reloj', onPress: () => afterModal(() => setClockOpen(true)) },
-                { icon: 'flag-outline' as const, label: `Terminar ${periodLabel(match.period).toLowerCase()}`, onPress: () => afterModal(() => dispatch({ type: 'END_PERIOD', now: Date.now() })) },
+                { icon: 'stopwatch' as const, label: 'Ajustar reloj', onPress: () => afterModal(() => setClockOpen(true)) },
+                { icon: 'penalty' as const, label: `Terminar ${periodLabel(match.period).toLowerCase()}`, onPress: () => afterModal(() => dispatch({ type: 'END_PERIOD', now: Date.now() })) },
               ]
             : []),
-          { icon: 'trash-outline', label: 'Descartar partido', danger: true, onPress: () => afterModal(() => setConfirmDiscard(true)) },
+          { icon: 'trash', label: 'Descartar partido', danger: true, onPress: () => afterModal(() => setConfirmDiscard(true)) },
         ]}
       />
 
@@ -232,9 +235,11 @@ export default function MatchScreen() {
       />
 
       <Modal visible={logOpen} animationType="slide" onRequestClose={() => setLogOpen(false)} presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : undefined}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg }} edges={['top', 'bottom']}>
+        <View style={{ flex: 1 }}>
+        <FieldBackground />
+        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
           <View style={[styles.sheetHeader, { borderBottomColor: colors.border }]}>
-            <Txt size={20} weight="800" style={{ flex: 1 }}>Jugadas</Txt>
+            <Txt display size={26} style={{ flex: 1 }}>Jugadas</Txt>
             <IconButton icon="close" label="Cerrar" onPress={() => setLogOpen(false)} />
           </View>
           <ScrollView contentContainerStyle={styles.sheetBody}>
@@ -247,8 +252,10 @@ export default function MatchScreen() {
             />
           </ScrollView>
         </SafeAreaView>
+        </View>
       </Modal>
     </SafeAreaView>
+    </View>
   );
 }
 
@@ -258,6 +265,6 @@ const styles = StyleSheet.create({
   landscape: { flexDirection: 'row', gap: Space.md, alignItems: 'flex-start' },
   pads: { flexDirection: 'row', gap: Space.md },
   banner: { flexDirection: 'row', alignItems: 'center', paddingVertical: Space.md },
-  sheetHeader: { flexDirection: 'row', alignItems: 'center', padding: Space.lg, borderBottomWidth: StyleSheet.hairlineWidth },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', padding: Space.lg, borderBottomWidth: 2 },
   sheetBody: { padding: Space.lg, paddingBottom: Space.xxl, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
 });

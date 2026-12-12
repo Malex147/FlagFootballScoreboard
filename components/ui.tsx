@@ -11,44 +11,49 @@ import {
   Switch,
   Text,
   TextProps,
-  TextStyle,
   View,
   ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 
-import { MaxContentWidth, Radius, Space } from '@/constants/theme';
+import { Fonts, MaxContentWidth, Radius, Space } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/state/settings';
+import { FieldBackground } from './field';
+import { Icon, IconName } from './icons';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
+export type { IconName };
 
 // ─── Text ────────────────────────────────────────────────────────────────────
 
+type Weight = 'regular' | 'semibold' | 'bold';
+
 interface TxtProps extends TextProps {
   size?: number;
-  weight?: TextStyle['fontWeight'];
+  weight?: Weight;
+  /** Anton, the scoreboard face. */
+  display?: boolean;
   color?: string;
   muted?: boolean;
   center?: boolean;
-  caps?: boolean;
 }
 
+const bodyFont: Record<Weight, string> = { regular: Fonts.body, semibold: Fonts.bodySemi, bold: Fonts.bodyBold };
+
 /** Text that follows the theme and the user's text-size preference. */
-export function Txt({ size = 15, weight = '400', color, muted, center, caps, style, ...rest }: TxtProps) {
+export function Txt({ size = 16, weight = 'regular', display, color, muted, center, style, ...rest }: TxtProps) {
   const { colors, fs } = useSettings();
   return (
     <Text
       {...rest}
       style={[
         {
+          fontFamily: display ? Fonts.display : bodyFont[weight],
           fontSize: fs(size),
-          fontWeight: weight,
           color: color ?? (muted ? colors.textMuted : colors.text),
         },
+        display && { letterSpacing: 0.3 },
         center && { textAlign: 'center' },
-        caps && { textTransform: 'uppercase', letterSpacing: 1.2 },
         style,
       ]}
     />
@@ -65,18 +70,20 @@ interface ScreenProps {
 }
 
 export function Screen({ children, scroll = true, edges = ['top', 'left', 'right'], contentStyle }: ScreenProps) {
-  const { colors } = useSettings();
   const inner = [styles.screenContent, contentStyle];
   return (
-    <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: colors.bg }]}>
-      {scroll ? (
-        <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.flex, inner]}>{children}</View>
-      )}
-    </SafeAreaView>
+    <View style={styles.flex}>
+      <FieldBackground />
+      <SafeAreaView edges={edges} style={styles.flex}>
+        {scroll ? (
+          <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={[styles.flex, inner]}>{children}</View>
+        )}
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -84,8 +91,8 @@ export function ScreenHeader({ title, subtitle, right }: { title: string; subtit
   return (
     <View style={styles.screenHeader}>
       <View style={styles.flex}>
-        <Txt size={30} weight="800">{title}</Txt>
-        {subtitle ? <Txt muted size={14} style={{ marginTop: 2 }}>{subtitle}</Txt> : null}
+        <Txt display size={40} style={{ lineHeight: 50 }}>{title}</Txt>
+        {subtitle ? <Txt muted weight="semibold" size={15}>{subtitle}</Txt> : null}
       </View>
       {right}
     </View>
@@ -94,22 +101,20 @@ export function ScreenHeader({ title, subtitle, right }: { title: string; subtit
 
 // ─── Card ────────────────────────────────────────────────────────────────────
 
+/** A darker patch of turf that groups related content. */
 export function Card({ children, style, onPress }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void }) {
   const { colors } = useSettings();
-  const base = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style];
+  const base = [styles.card, { backgroundColor: colors.surface }, style];
   if (!onPress) return <View style={base}>{children}</View>;
   return (
-    <Pressable
-      onPress={() => { haptic('light'); onPress(); }}
-      style={({ pressed }) => [base, pressed && styles.pressed]}
-    >
+    <Pressable onPress={() => { haptic('light'); onPress(); }} style={({ pressed }) => [base, pressed && styles.pressed]}>
       {children}
     </Pressable>
   );
 }
 
 export function SectionLabel({ children }: { children: string }) {
-  return <Txt size={12} weight="700" muted caps style={styles.sectionLabel}>{children}</Txt>;
+  return <Txt display size={20} style={styles.sectionLabel}>{children}</Txt>;
 }
 
 // ─── Button ──────────────────────────────────────────────────────────────────
@@ -125,31 +130,33 @@ interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
   style?: StyleProp<ViewStyle>;
 }
 
-export function Button({ label, icon, variant = 'secondary', color, size = 'md', style, onPress, ...rest }: ButtonProps) {
+export function Button({ label, icon, variant = 'secondary', color, size = 'md', style, onPress, disabled, ...rest }: ButtonProps) {
   const { colors, fs } = useSettings();
-  const fills: Record<ButtonVariant, { bg: string; fg: string; border?: string }> = {
-    primary: { bg: color ?? colors.text, fg: color ? '#FFFFFF' : colors.bg },
+  const fills: Record<ButtonVariant, { bg: string; fg: string; border?: string; dashed?: boolean }> = {
+    primary: { bg: color ?? colors.chalk, fg: color ? '#FFFFFF' : colors.onChalk },
     accent: { bg: colors.accent, fg: colors.onAccent },
     secondary: { bg: colors.surfaceHigh, fg: colors.text },
-    ghost: { bg: 'transparent', fg: colors.text, border: colors.border },
+    ghost: { bg: 'transparent', fg: colors.text, border: colors.border, dashed: true },
     danger: { bg: colors.danger, fg: '#FFFFFF' },
   };
   const f = fills[variant];
   return (
     <Pressable
       accessibilityRole="button"
+      disabled={disabled}
       {...rest}
       onPress={(e) => { haptic('light'); onPress?.(e); }}
       style={({ pressed }) => [
         styles.button,
         size === 'lg' && styles.buttonLg,
-        { backgroundColor: f.bg, borderColor: f.border ?? f.bg },
+        { backgroundColor: f.bg, borderColor: f.border ?? f.bg, borderStyle: f.dashed ? 'dashed' : 'solid' },
+        disabled && { opacity: 0.45 },
         pressed && styles.pressed,
         style,
       ]}
     >
-      {icon ? <Ionicons name={icon} size={fs(size === 'lg' ? 20 : 17)} color={f.fg} /> : null}
-      <Text style={{ color: f.fg, fontSize: fs(size === 'lg' ? 17 : 15), fontWeight: '700' }}>{label}</Text>
+      {icon ? <Icon name={icon} size={fs(size === 'lg' ? 22 : 19)} color={f.fg} /> : null}
+      <Text style={{ color: f.fg, fontFamily: Fonts.display, fontSize: fs(size === 'lg' ? 21 : 17), letterSpacing: 0.4 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -162,12 +169,12 @@ export function IconButton({ icon, onPress, label, color, badge }: { icon: IconN
       accessibilityLabel={label}
       hitSlop={8}
       onPress={() => { haptic('light'); onPress(); }}
-      style={({ pressed }) => [styles.iconButton, { backgroundColor: colors.surface, borderColor: colors.border }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.iconButton, { backgroundColor: colors.surface }, pressed && styles.pressed]}
     >
-      <Ionicons name={icon} size={20} color={color ?? colors.text} />
+      <Icon name={icon} size={22} color={color ?? colors.text} />
       {badge ? (
         <View style={[styles.badge, { backgroundColor: colors.accent }]}>
-          <Text style={{ color: colors.onAccent, fontSize: 10, fontWeight: '800' }}>{badge}</Text>
+          <Text style={{ color: colors.onAccent, fontSize: 11, fontFamily: Fonts.display }}>{badge}</Text>
         </View>
       ) : null}
     </Pressable>
@@ -185,7 +192,7 @@ interface SegmentedProps<T extends string | number> {
 export function Segmented<T extends string | number>({ options, value, onChange }: SegmentedProps<T>) {
   const { colors, fs } = useSettings();
   return (
-    <View style={[styles.segmented, { backgroundColor: colors.surfaceHigh }]}>
+    <View style={[styles.segmented, { backgroundColor: colors.surface }]}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -194,9 +201,9 @@ export function Segmented<T extends string | number>({ options, value, onChange 
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => { haptic('light'); onChange(o.value); }}
-            style={[styles.segment, active && { backgroundColor: colors.surface, borderColor: colors.border }]}
+            style={[styles.segment, active && { backgroundColor: colors.chalk }]}
           >
-            <Text style={{ fontSize: fs(14), fontWeight: active ? '700' : '500', color: active ? colors.text : colors.textMuted }}>
+            <Text style={{ fontSize: fs(15), fontFamily: active ? Fonts.bodyBold : Fonts.bodySemi, color: active ? colors.onChalk : colors.textMuted }}>
               {o.label}
             </Text>
           </Pressable>
@@ -213,8 +220,8 @@ export function ToggleRow({ label, hint, value, onChange }: { label: string; hin
   return (
     <View style={styles.row}>
       <View style={styles.flex}>
-        <Txt weight="600">{label}</Txt>
-        {hint ? <Txt muted size={13} style={{ marginTop: 2 }}>{hint}</Txt> : null}
+        <Txt weight="bold">{label}</Txt>
+        {hint ? <Txt muted size={14} style={{ marginTop: 2 }}>{hint}</Txt> : null}
       </View>
       <Switch
         value={value}
@@ -238,22 +245,23 @@ export function Stepper({ label, value, onChange, min, max, step = 1, suffix }: 
       onPress={() => { haptic('light'); onChange(next); }}
       style={({ pressed }) => [styles.stepBtn, { backgroundColor: colors.surfaceHigh, opacity: disabled ? 0.4 : 1 }, pressed && styles.pressed]}
     >
-      <Ionicons name={icon} size={18} color={colors.text} />
+      <Icon name={icon} size={20} color={colors.text} />
     </Pressable>
   );
   return (
     <View style={styles.row}>
-      <Txt weight="600" style={styles.flex}>{label}</Txt>
-      {btn('remove', Math.max(min, value - step), value <= min, `Menos ${label}`)}
-      <Txt weight="800" size={17} center style={{ minWidth: 64 }}>{`${value}${suffix ?? ''}`}</Txt>
-      {btn('add', Math.min(max, value + step), value >= max, `Más ${label}`)}
+      <Txt weight="bold" style={styles.flex}>{label}</Txt>
+      {btn('minus', Math.max(min, value - step), value <= min, `Menos ${label}`)}
+      <Txt display size={22} center style={{ minWidth: 66 }}>{`${value}${suffix ?? ''}`}</Txt>
+      {btn('plus', Math.min(max, value + step), value >= max, `Más ${label}`)}
     </View>
   );
 }
 
+/** A chalk line. */
 export function Divider() {
   const { colors } = useSettings();
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: colors.border }} />;
+  return <View style={{ height: 1.5, backgroundColor: colors.border, opacity: 0.5 }} />;
 }
 
 // ─── Dialog ──────────────────────────────────────────────────────────────────
@@ -265,24 +273,25 @@ interface DialogProps {
   message?: string;
   icon?: IconName;
   iconColor?: string;
+  iconFill?: string;
   children?: React.ReactNode;
   actions?: React.ReactNode;
 }
 
-export function Dialog({ visible, onClose, title, message, icon, iconColor, children, actions }: DialogProps) {
+export function Dialog({ visible, onClose, title, message, icon, iconColor, iconFill, children, actions }: DialogProps) {
   const { colors } = useSettings();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <Pressable style={[styles.overlay, { backgroundColor: colors.overlay }]} onPress={onClose}>
-          <Pressable style={[styles.dialog, { backgroundColor: colors.surface, borderColor: colors.border }]} onPress={() => {}}>
+          <Pressable style={[styles.dialog, { backgroundColor: colors.solid, borderColor: colors.border }]} onPress={() => {}}>
             {icon ? (
               <View style={[styles.dialogIcon, { backgroundColor: colors.surfaceHigh }]}>
-                <Ionicons name={icon} size={26} color={iconColor ?? colors.accent} />
+                <Icon name={icon} size={30} color={iconColor ?? colors.accent} fill={iconFill} />
               </View>
             ) : null}
-            {title ? <Txt size={20} weight="800" center>{title}</Txt> : null}
-            {message ? <Txt muted center style={{ lineHeight: 21 }}>{message}</Txt> : null}
+            {title ? <Txt display size={28} center>{title}</Txt> : null}
+            {message ? <Txt muted center style={{ lineHeight: 22 }}>{message}</Txt> : null}
             {children}
             {actions ? <View style={styles.dialogActions}>{actions}</View> : null}
           </Pressable>
@@ -300,7 +309,8 @@ export function ConfirmDialog({ visible, onClose, onConfirm, title, message, con
       onClose={onClose}
       title={title}
       message={message}
-      icon="warning-outline"
+      icon="penalty"
+      iconFill="#FFD23F"
       actions={
         <>
           <Button label="Cancelar" variant="secondary" onPress={onClose} style={styles.flex} />
@@ -313,7 +323,7 @@ export function ConfirmDialog({ visible, onClose, onConfirm, title, message, con
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  pressed: { opacity: 0.7, transform: [{ scale: 0.98 }] },
+  pressed: { opacity: 0.75, transform: [{ scale: 0.97 }] },
   screenContent: {
     padding: Space.lg,
     paddingBottom: Space.xxl,
@@ -322,61 +332,46 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
-  screenHeader: { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginTop: Space.sm, marginBottom: Space.sm },
-  card: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Space.lg, gap: Space.md },
-  sectionLabel: { marginTop: Space.md, marginLeft: Space.xs },
+  screenHeader: { flexDirection: 'row', alignItems: 'center', gap: Space.md, marginTop: Space.sm, marginBottom: Space.xs },
+  card: { borderRadius: Radius.lg, padding: Space.lg, gap: Space.md },
+  sectionLabel: { marginTop: Space.md },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: Space.sm,
-    minHeight: 48,
+    minHeight: 50,
     paddingHorizontal: Space.lg,
     borderRadius: Radius.md,
-    borderWidth: 1,
+    borderWidth: 2,
   },
-  buttonLg: { minHeight: 58, borderRadius: Radius.lg },
-  iconButton: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  buttonLg: { minHeight: 60 },
+  iconButton: { width: 46, height: 46, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
-    top: -4,
-    right: -4,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
+    top: -5,
+    right: -5,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
     paddingHorizontal: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmented: { flexDirection: 'row', borderRadius: Radius.md, padding: 3, gap: 3 },
-  segment: {
-    flex: 1,
-    minHeight: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: Radius.sm + 1,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'transparent',
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 44 },
-  stepBtn: { width: 38, height: 38, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  segmented: { flexDirection: 'row', borderRadius: Radius.md, padding: 4, gap: 4 },
+  segment: { flex: 1, minHeight: 42, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, minHeight: 46 },
+  stepBtn: { width: 40, height: 40, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: Space.xl },
   dialog: {
     width: '100%',
-    maxWidth: 380,
+    maxWidth: 390,
     borderRadius: Radius.xl,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 2,
     padding: Space.xl,
     gap: Space.md,
     alignItems: 'stretch',
   },
-  dialogIcon: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
+  dialogIcon: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center', alignSelf: 'center' },
   dialogActions: { flexDirection: 'row', gap: Space.sm, marginTop: Space.sm },
 });

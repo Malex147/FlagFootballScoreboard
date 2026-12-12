@@ -1,11 +1,11 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
+import { Icon } from '@/components/icons';
 import { MatchRow } from '@/components/match-row';
 import { Card, Screen, ScreenHeader, Txt } from '@/components/ui';
-import { Radius, Space } from '@/constants/theme';
+import { Fonts, Radius, Space } from '@/constants/theme';
 import { useMatch } from '@/state/match';
 import { useSettings } from '@/state/settings';
 
@@ -23,32 +23,32 @@ export default function HistoryScreen() {
   return (
     <Screen>
       <ScreenHeader
-        title="Historial"
+        title="Actas"
         subtitle={saved.length ? `${saved.length} partido${saved.length === 1 ? '' : 's'} guardado${saved.length === 1 ? '' : 's'}` : undefined}
       />
 
       {saved.length === 0 ? (
         <Card style={styles.empty}>
-          <Ionicons name="albums-outline" size={40} color={colors.textMuted} />
-          <Txt size={18} weight="800" center>Aquí irán tus actas</Txt>
-          <Txt muted center style={{ lineHeight: 21 }}>
-            Al terminar un partido y guardar el acta, aparecerá en esta lista con todas sus jugadas.
+          <Icon name="clipboard" size={44} color={colors.chalk} />
+          <Txt display size={24} center>Aquí irán tus actas</Txt>
+          <Txt muted center style={{ lineHeight: 22 }}>
+            Cuando termines un partido y guardes el acta, la verás aquí con todas sus jugadas.
           </Txt>
         </Card>
       ) : (
         <>
-          <View style={[styles.search, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Ionicons name="search" size={18} color={colors.textMuted} />
+          <View style={[styles.search, { backgroundColor: colors.surface }]}>
+            <Icon name="search" size={20} color={colors.textMuted} />
             <TextInput
               value={query}
               onChangeText={setQuery}
               placeholder="Buscar equipo"
               placeholderTextColor={colors.textMuted}
-              style={[styles.searchInput, { color: colors.text, fontSize: fs(15) }]}
+              style={[styles.searchInput, { color: colors.text, fontSize: fs(16) }]}
             />
             {query ? (
               <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityLabel="Borrar búsqueda">
-                <Ionicons name="close-circle" size={18} color={colors.textMuted} />
+                <Icon name="close" size={20} color={colors.textMuted} />
               </Pressable>
             ) : null}
           </View>
@@ -68,14 +68,6 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   empty: { alignItems: 'center', paddingVertical: Space.xxl, gap: Space.sm },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-    borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: Space.md,
-    minHeight: 46,
-  },
-  searchInput: { flex: 1, paddingVertical: Space.sm },
+  search: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, borderRadius: Radius.md, paddingHorizontal: Space.md, minHeight: 50 },
+  searchInput: { flex: 1, paddingVertical: Space.sm, fontFamily: Fonts.bodySemi },
 });

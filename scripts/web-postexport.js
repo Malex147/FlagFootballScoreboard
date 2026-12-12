@@ -38,8 +38,8 @@ const files = [];
     else files.push(path.relative(dist, full).split(path.sep).join('/'));
   }
 })(dist);
-// The bundle ships every @expo/vector-icons font; the app only uses Ionicons.
-const unusedFont = (f) => f.includes('/Fonts/') && !f.includes('/Fonts/Ionicons.');
+// The bundle ships every @expo/vector-icons font; the app draws its own icons and uses none.
+const unusedFont = (f) => f.includes('/Fonts/');
 const precache = files.filter((f) => f !== 'sw.js' && f !== '404.html' && !f.endsWith('.map') && !unusedFont(f));
 
 const hash = crypto.createHash('sha1');

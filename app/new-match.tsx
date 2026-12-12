@@ -1,8 +1,7 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-
+import { Icon } from '@/components/icons';
 import { TeamEditor } from '@/components/team-editor';
 import { Button, Card, ConfirmDialog, IconButton, Screen, ScreenHeader, Stepper, Txt } from '@/components/ui';
 import { DEFAULT_AWAY_COLOR, DEFAULT_HOME_COLOR, Space } from '@/constants/theme';
@@ -46,7 +45,7 @@ export default function NewMatchScreen() {
     <Screen edges={['top', 'bottom', 'left', 'right']}>
       <ScreenHeader
         title="Nuevo partido"
-        subtitle="Equipos y reglas del encuentro"
+        subtitle="Equipos, colores y duración"
         right={<IconButton icon="close" label="Cerrar" onPress={() => router.back()} />}
       />
 
@@ -60,7 +59,7 @@ export default function NewMatchScreen() {
             onPress={swap}
             style={({ pressed }) => [styles.swap, { backgroundColor: colors.surfaceHigh, borderColor: colors.border }, pressed && { opacity: 0.7 }]}
           >
-            <Ionicons name="swap-vertical" size={18} color={colors.text} />
+            <Icon name="swap" size={20} color={colors.text} />
           </Pressable>
           <View style={[styles.line, { backgroundColor: colors.border }]} />
         </View>
@@ -73,12 +72,12 @@ export default function NewMatchScreen() {
       </Card>
 
       {match ? (
-        <Txt muted size={13} center>Hay un partido en curso. Si empiezas otro, se descartará.</Txt>
+        <Txt muted size={14} weight="semibold" center>Hay un partido en curso. Si empiezas otro, se descartará.</Txt>
       ) : null}
 
       <Button
         label="Empezar partido"
-        icon="play"
+        icon="whistle"
         variant="accent"
         size="lg"
         onPress={() => (match ? setConfirmReplace(true) : start())}
@@ -98,6 +97,6 @@ export default function NewMatchScreen() {
 
 const styles = StyleSheet.create({
   swapRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  line: { flex: 1, height: StyleSheet.hairlineWidth },
-  swap: { width: 40, height: 40, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  line: { flex: 1, height: 2, opacity: 0.6 },
+  swap: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 });

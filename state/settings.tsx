@@ -84,7 +84,8 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
       settings,
       update,
       scheme,
-      colors: Palettes[scheme],
+      // Light = day game, dark = night game. Both are on grass.
+      colors: Palettes[scheme === 'dark' ? 'night' : 'day'],
       fs: (size: number) => Math.round(size * factor),
     };
   }, [settings, update, device]);

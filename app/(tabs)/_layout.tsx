@@ -1,7 +1,8 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icons';
+import { Fonts } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { useSettings } from '@/state/settings';
 
@@ -16,36 +17,28 @@ export default function TabsLayout() {
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
-          backgroundColor: colors.surface,
+          backgroundColor: colors.solid,
           borderTopColor: colors.border,
-          height: 64 + insets.bottom,
-          paddingTop: 4,
-          paddingBottom: insets.bottom + 4,
+          borderTopWidth: 2,
+          height: 66 + insets.bottom,
+          paddingTop: 6,
+          paddingBottom: insets.bottom + 6,
         },
-        tabBarLabelStyle: { fontSize: fs(11), lineHeight: fs(14), fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: fs(14), lineHeight: fs(18), fontFamily: Fonts.display, letterSpacing: 0.3 },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{
-          title: 'Inicio',
-          tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? 'american-football' : 'american-football-outline'} size={size} color={color} />,
-        }}
+        options={{ title: 'Partido', tabBarIcon: ({ color }) => <Icon name="ball" size={26} color={color} /> }}
       />
       <Tabs.Screen
         name="history"
-        options={{
-          title: 'Historial',
-          tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? 'albums' : 'albums-outline'} size={size} color={color} />,
-        }}
+        options={{ title: 'Actas', tabBarIcon: ({ color }) => <Icon name="clipboard" size={26} color={color} /> }}
       />
       <Tabs.Screen
         name="settings"
-        options={{
-          title: 'Ajustes',
-          tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? 'settings' : 'settings-outline'} size={size} color={color} />,
-        }}
+        options={{ title: 'Ajustes', tabBarIcon: ({ color }) => <Icon name="whistle" size={26} color={color} /> }}
       />
     </Tabs>
   );

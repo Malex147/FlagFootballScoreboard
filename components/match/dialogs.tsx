@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
-import { Radius, Space, displayFont, tabularNums } from '@/constants/theme';
+import { Fonts, Radius, Space, displayFont, tabularNums } from '@/constants/theme';
 import { eventLabel, formatClock } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { GameEvent, MatchState, TeamId } from '@/lib/types';
 import { useSettings } from '@/state/settings';
+import { Icon, IconName } from '../icons';
 import { TeamEditor } from '../team-editor';
 import { Button, Dialog, Txt } from '../ui';
 
@@ -26,12 +26,15 @@ function PlayerNumberInner({ event, match, onClose, onSave }: { event: GameEvent
     <Dialog
       visible
       onClose={onClose}
-      title="Dorsal"
+      icon="pennant"
+      iconColor={colors.chalk}
+      iconFill={team.color}
+      title="¿Qué dorsal?"
       message={`${eventLabel(event.type)} de ${team.name}`}
       actions={
         <>
           <Button label="Omitir" variant="secondary" onPress={onClose} style={{ flex: 1 }} />
-          <Button label="Guardar" variant="primary" color={team.color} onPress={save} style={{ flex: 1 }} />
+          <Button label="Guardar" variant="primary" onPress={save} style={{ flex: 1 }} />
         </>
       }
     >
@@ -44,7 +47,7 @@ function PlayerNumberInner({ event, match, onClose, onSave }: { event: GameEvent
         placeholder="00"
         placeholderTextColor={colors.textMuted}
         onSubmitEditing={save}
-        style={[displayFont, tabularNums, styles.bigInput, { color: colors.text, borderColor: team.color, backgroundColor: colors.surfaceHigh, fontSize: fs(40) }]}
+        style={[displayFont, tabularNums, styles.bigInput, { color: '#FFFFFF', borderColor: colors.chalk, backgroundColor: team.color, fontSize: fs(52) }]}
       />
     </Dialog>
   );
@@ -70,9 +73,9 @@ export function ClockDialog({ visible, remaining, onClose, onAdjust, onSet, onEn
     <Pressable
       key={label}
       onPress={() => { haptic('light'); onAdjust(secs); }}
-      style={({ pressed }) => [styles.chip, { backgroundColor: colors.surfaceHigh }, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.chip, { borderColor: colors.border }, pressed && { opacity: 0.7 }]}
     >
-      <Text style={[tabularNums, { color: colors.text, fontSize: fs(15), fontWeight: '700' }]}>{label}</Text>
+      <Text style={[displayFont, tabularNums, { color: colors.text, fontSize: fs(18) }]}>{label}</Text>
     </Pressable>
   );
 
@@ -85,22 +88,22 @@ export function ClockDialog({ visible, remaining, onClose, onAdjust, onSet, onEn
   };
 
   return (
-    <Dialog visible={visible} onClose={onClose} title="Reloj">
-      <Text style={[displayFont, tabularNums, { color: colors.text, fontSize: fs(48), textAlign: 'center' }]}>{formatClock(remaining)}</Text>
+    <Dialog visible={visible} onClose={onClose} icon="stopwatch" iconColor={colors.accent}>
+      <Text style={[displayFont, tabularNums, { color: colors.accent, fontSize: fs(64), textAlign: 'center' }]}>{formatClock(remaining)}</Text>
       <View style={styles.chipRow}>{[chip('−1:00', -60), chip('−0:10', -10), chip('+0:10', 10), chip('+1:00', 60)]}</View>
       <View style={styles.setRow}>
         <TextInput
           value={minutes}
           onChangeText={setMinutes}
           keyboardType="decimal-pad"
-          placeholder="Minutos"
+          placeholder="Poner minutos, p. ej. 12"
           placeholderTextColor={colors.textMuted}
           onSubmitEditing={applyMinutes}
-          style={[styles.minInput, { color: colors.text, backgroundColor: colors.surfaceHigh, fontSize: fs(16) }]}
+          style={[styles.minInput, { color: colors.text, backgroundColor: colors.surface, fontSize: fs(16) }]}
         />
-        <Button label="Fijar" onPress={applyMinutes} />
+        <Button label="Poner" onPress={applyMinutes} />
       </View>
-      <Button label={`Terminar ${periodLabel.toLowerCase()}`} icon="flag-outline" variant="ghost" onPress={() => { onClose(); onEndPeriod(); }} />
+      <Button label={`Terminar ${periodLabel.toLowerCase()}`} icon="penalty" variant="ghost" onPress={() => { onClose(); onEndPeriod(); }} />
       <Button label="Listo" variant="primary" onPress={onClose} />
     </Dialog>
   );
@@ -127,7 +130,7 @@ function EditTeamInner({ team, match, onClose, onSave }: { team: TeamId; match: 
       actions={
         <>
           <Button label="Cancelar" onPress={onClose} style={{ flex: 1 }} />
-          <Button label="Guardar" variant="primary" color={color} onPress={save} style={{ flex: 1 }} />
+          <Button label="Guardar" variant="primary" onPress={save} style={{ flex: 1 }} />
         </>
       }
     >
@@ -145,26 +148,24 @@ function EditTeamInner({ team, match, onClose, onSave }: { team: TeamId; match: 
 
 // ─── Match menu ──────────────────────────────────────────────────────────────
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
-
 export function MenuDialog({ visible, onClose, items }: { visible: boolean; onClose: () => void; items: { icon: IconName; label: string; danger?: boolean; onPress: () => void }[] }) {
   const { colors, fs } = useSettings();
   return (
     <Dialog visible={visible} onClose={onClose} title="Partido">
-      <View style={[styles.menu, { borderColor: colors.border }]}>
+      <View style={[styles.menu, { backgroundColor: colors.surface }]}>
         {items.map((it, i) => (
           <Pressable
             key={it.label}
             onPress={() => { haptic('light'); onClose(); it.onPress(); }}
             style={({ pressed }) => [
               styles.menuItem,
-              i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+              i > 0 && { borderTopWidth: 1.5, borderTopColor: colors.border, borderStyle: 'dashed' },
               pressed && { backgroundColor: colors.surfaceHigh },
             ]}
           >
-            <Ionicons name={it.icon} size={20} color={it.danger ? colors.danger : colors.text} />
-            <Text style={{ color: it.danger ? colors.danger : colors.text, fontSize: fs(16), fontWeight: '600', flex: 1 }}>{it.label}</Text>
-            <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+            <Icon name={it.icon} size={22} color={it.danger ? colors.danger : colors.text} fill={colors.accent} />
+            <Text style={{ color: it.danger ? colors.danger : colors.text, fontSize: fs(17), fontFamily: Fonts.bodyBold, flex: 1 }}>{it.label}</Text>
+            <Icon name="chevron-right" size={18} color={colors.textMuted} />
           </Pressable>
         ))}
       </View>
@@ -187,6 +188,7 @@ interface PhaseDialogProps {
 }
 
 export function PhaseDialog(p: PhaseDialogProps) {
+  const { colors } = useSettings();
   const { match } = p;
   const tied = match.home.score === match.away.score;
 
@@ -195,13 +197,13 @@ export function PhaseDialog(p: PhaseDialogProps) {
       <Dialog
         visible={p.visible}
         onClose={p.onClose}
-        icon="time-outline"
+        icon="whistle"
         title="Descanso"
-        message="Fin de la primera mitad. Los tiempos muertos se recargan en la segunda."
+        message="Termina la primera mitad. En la segunda se recuperan los tiempos muertos."
         actions={
           <>
             <Button label="Luego" onPress={p.onClose} style={{ flex: 1 }} />
-            <Button label="2ª mitad" variant="accent" icon="play" onPress={p.onStartSecondHalf} style={{ flex: 1.4 }} />
+            <Button label="Empezar 2ª mitad" variant="accent" icon="play" onPress={p.onStartSecondHalf} style={{ flex: 1.6 }} />
           </>
         }
       >
@@ -215,22 +217,20 @@ export function PhaseDialog(p: PhaseDialogProps) {
       <Dialog
         visible={p.visible}
         onClose={p.onClose}
-        icon={tied ? 'git-compare-outline' : 'flag-outline'}
+        icon={tied ? 'equals' : 'whistle'}
         title={tied ? 'Empate al final' : 'Fin del tiempo'}
-        message={tied ? 'Puedes jugar una prórroga o cerrar el partido en empate.' : 'Cierra el partido para guardar el acta.'}
+        message={tied ? 'Podéis jugar una prórroga o dejarlo en empate.' : 'Cierra el partido para guardar el acta.'}
       >
         <MiniScore match={match} />
         {tied ? (
           <View style={{ gap: Space.sm, marginTop: Space.sm }}>
-            <Button label="Jugar prórroga" icon="flash" variant="accent" size="lg" onPress={p.onStartOvertime} />
-            <Button label="Terminar en empate" onPress={p.onFinishAsTie} />
+            <Button label="Jugar prórroga" icon="bolt" variant="accent" size="lg" onPress={p.onStartOvertime} />
+            <Button label="Dejarlo en empate" onPress={p.onFinishAsTie} />
           </View>
         ) : (
-          <View style={{ gap: Space.sm, marginTop: Space.sm }}>
-            <Button label="Cerrar partido" icon="checkmark" variant="primary" size="lg" onPress={p.onFinish} />
-          </View>
+          <Button label="Cerrar partido" icon="check" variant="primary" size="lg" onPress={p.onFinish} style={{ marginTop: Space.sm }} />
         )}
-        <Button label="Seguir editando" variant="ghost" onPress={p.onClose} />
+        <Button label="Seguir corrigiendo" variant="ghost" onPress={p.onClose} />
       </Dialog>
     );
   }
@@ -241,14 +241,14 @@ export function PhaseDialog(p: PhaseDialogProps) {
       <Dialog
         visible={p.visible}
         onClose={p.onClose}
-        icon="trophy-outline"
-        iconColor={winner?.color}
-        title={winner ? `Gana ${winner.name}` : 'Empate'}
+        icon={winner ? 'trophy' : 'equals'}
+        iconColor={colors.accent}
+        title={winner ? `¡Gana ${winner.name}!` : 'Empate'}
         message={match.period === 3 ? 'Decidido en la prórroga.' : 'Partido terminado.'}
       >
         <MiniScore match={match} />
         <View style={{ gap: Space.sm, marginTop: Space.sm }}>
-          <Button label="Guardar acta" icon="save-outline" variant="primary" size="lg" onPress={p.onSave} />
+          <Button label="Guardar acta" icon="clipboard" variant="primary" size="lg" onPress={p.onSave} />
           <Button label="Descartar partido" variant="ghost" onPress={p.onDiscard} />
         </View>
       </Dialog>
@@ -262,36 +262,30 @@ export function MiniScore({ match }: { match: MatchState }) {
   const { colors, fs } = useSettings();
   const side = (t: TeamId) => (
     <View style={styles.miniSide}>
-      <View style={[styles.miniBar, { backgroundColor: match[t].color }]} />
-      <Txt size={12} weight="800" caps numberOfLines={1}>{match[t].name}</Txt>
-      <Text style={[displayFont, tabularNums, { color: colors.text, fontSize: fs(40) }]}>{match[t].score}</Text>
+      <View style={styles.miniName}>
+        <Icon name="pennant" size={16} color={colors.chalk} fill={match[t].color} />
+        <Txt display size={15} numberOfLines={1} style={{ flexShrink: 1 }}>{match[t].name.toUpperCase()}</Txt>
+      </View>
+      <Text style={[displayFont, tabularNums, { color: colors.text, fontSize: fs(52) }]}>{match[t].score}</Text>
     </View>
   );
   return (
-    <View style={[styles.mini, { backgroundColor: colors.surfaceHigh }]}>
+    <View style={[styles.mini, { backgroundColor: colors.surface }]}>
       {side('home')}
-      <Txt muted weight="700">–</Txt>
       {side('away')}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bigInput: {
-    alignSelf: 'center',
-    width: 150,
-    textAlign: 'center',
-    borderWidth: 2,
-    borderRadius: Radius.lg,
-    paddingVertical: Space.sm,
-  },
+  bigInput: { alignSelf: 'center', width: 150, textAlign: 'center', borderWidth: 3, borderRadius: Radius.lg, paddingVertical: Space.xs },
   chipRow: { flexDirection: 'row', gap: Space.sm },
-  chip: { flex: 1, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  chip: { flex: 1, height: 46, borderRadius: Radius.md, borderWidth: 2, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   setRow: { flexDirection: 'row', gap: Space.sm },
-  minInput: { flex: 1, borderRadius: Radius.md, paddingHorizontal: Space.md, minHeight: 48, fontWeight: '600' },
-  menu: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  menuItem: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, minHeight: 54 },
+  minInput: { flex: 1, borderRadius: Radius.md, paddingHorizontal: Space.md, minHeight: 50, fontFamily: Fonts.bodySemi },
+  menu: { borderRadius: Radius.lg, overflow: 'hidden' },
+  menuItem: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingHorizontal: Space.lg, minHeight: 56 },
   mini: { flexDirection: 'row', alignItems: 'center', borderRadius: Radius.lg, padding: Space.md, gap: Space.sm },
-  miniSide: { flex: 1, alignItems: 'center', gap: 2 },
-  miniBar: { width: 28, height: 4, borderRadius: 2, marginBottom: 4 },
+  miniSide: { flex: 1, alignItems: 'center' },
+  miniName: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
 });

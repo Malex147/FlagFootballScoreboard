@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
-import { Radius, Space } from '@/constants/theme';
+import { Fonts, Radius, Space, displayFont } from '@/constants/theme';
 import { haptic } from '@/lib/haptics';
 import { MatchState, OtResult, TeamId } from '@/lib/types';
 import { useSettings } from '@/state/settings';
+import { Icon, IconName } from '../icons';
 import { Button, Card, Txt } from '../ui';
 
 interface OvertimePanelProps {
@@ -20,7 +20,6 @@ interface OvertimePanelProps {
  * the round decides it when exactly one of them scores.
  */
 export function OvertimePanel({ match, onResult, onNextRound, onFinish }: OvertimePanelProps) {
-  const { colors } = useSettings();
   const ot = match.ot;
   if (!ot) return null;
 
@@ -30,10 +29,9 @@ export function OvertimePanel({ match, onResult, onNextRound, onFinish }: Overti
 
   return (
     <Card style={{ gap: Space.lg }}>
-      <View style={{ gap: 2 }}>
-        <Txt size={12} weight="800" muted caps>{`Prórroga · ronda ${ot.round}`}</Txt>
-        <Txt muted size={13}>{`Empate a ${ot.baseScore}. Cada equipo tiene un intento por ronda; el ganador suma +1.`}</Txt>
-      </View>
+      <Txt muted size={15} center style={{ lineHeight: 21 }}>
+        {`Empate a ${ot.baseScore}. Un intento por equipo y ronda; quien anote solo gana por un punto.`}
+      </Txt>
 
       <View style={styles.row}>
         <AttemptCell team="home" match={match} result={ot.home} active={turn === 'home'} onUndo={() => onResult('home', 'pending')} />
@@ -42,20 +40,20 @@ export function OvertimePanel({ match, onResult, onNextRound, onFinish }: Overti
 
       {turn ? (
         <View style={{ gap: Space.sm }}>
-          <Txt weight="700" center>{`Intento de ${match[turn].name}`}</Txt>
+          <Txt display size={22} center>{`Intento de ${match[turn].name}`}</Txt>
           <View style={styles.row}>
-            <Button label="Anotado" icon="checkmark" variant="primary" color={colors.success} size="lg" style={{ flex: 1 }} onPress={() => onResult(turn, 'success')} />
+            <Button label="Anotado" icon="check" variant="primary" size="lg" style={{ flex: 1 }} onPress={() => onResult(turn, 'success')} />
             <Button label="Fallado" icon="close" variant="danger" size="lg" style={{ flex: 1 }} onPress={() => onResult(turn, 'fail')} />
           </View>
         </View>
       ) : winner ? (
         <View style={{ gap: Space.sm }}>
-          <Txt size={18} weight="800" center>{`Gana ${match[winner].name}`}</Txt>
-          <Button label="Confirmar resultado" icon="trophy-outline" variant="primary" color={match[winner].color} size="lg" onPress={() => onFinish(winner)} />
+          <Txt display size={26} center>{`¡Gana ${match[winner].name}!`}</Txt>
+          <Button label="Confirmar resultado" icon="trophy" variant="accent" size="lg" onPress={() => onFinish(winner)} />
         </View>
       ) : (
         <View style={{ gap: Space.sm }}>
-          <Txt weight="700" center>Ronda igualada</Txt>
+          <Txt display size={22} center>Ronda igualada</Txt>
           <Button label={`Empezar ronda ${ot.round + 1}`} icon="refresh" variant="accent" size="lg" onPress={onNextRound} />
         </View>
       )}
@@ -66,22 +64,27 @@ export function OvertimePanel({ match, onResult, onNextRound, onFinish }: Overti
 function AttemptCell({ team, match, result, active, onUndo }: { team: TeamId; match: MatchState; result: OtResult; active: boolean; onUndo: () => void }) {
   const { colors, fs } = useSettings();
   const t = match[team];
-  const bg = result === 'success' ? colors.success : result === 'fail' ? colors.danger : colors.surfaceHigh;
-  const icon = result === 'success' ? 'checkmark-circle' : result === 'fail' ? 'close-circle' : active ? 'ellipsis-horizontal-circle' : 'time-outline';
-  const fg = result === 'pending' ? colors.textMuted : '#FFFFFF';
+  const done = result !== 'pending';
+  const bg = result === 'success' ? colors.chalk : result === 'fail' ? colors.danger : 'transparent';
+  const fg = result === 'success' ? colors.onChalk : result === 'fail' ? '#FFFFFF' : colors.text;
+  const icon: IconName = result === 'success' ? 'check' : result === 'fail' ? 'close' : active ? 'ball' : 'stopwatch';
+
   return (
     <Pressable
-      disabled={result === 'pending'}
+      disabled={!done}
       onLongPress={() => { haptic('medium'); onUndo(); }}
       accessibilityHint="Mantén pulsado para corregir"
-      style={[styles.cell, { backgroundColor: bg, borderColor: active ? t.color : 'transparent' }]}
+      style={[
+        styles.cell,
+        { backgroundColor: bg, borderColor: active ? colors.accent : done ? bg : colors.border, borderStyle: done || active ? 'solid' : 'dashed' },
+      ]}
     >
-      <View style={[styles.cellBar, { backgroundColor: t.color }]} />
-      <Text numberOfLines={1} style={{ color: result === 'pending' ? colors.text : '#FFFFFF', fontWeight: '800', fontSize: fs(13), letterSpacing: 1 }}>
-        {t.name}
-      </Text>
-      <Ionicons name={icon} size={26} color={fg} />
-      <Text style={{ color: fg, fontSize: fs(12), fontWeight: '700' }}>
+      <View style={styles.cellName}>
+        <Icon name="pennant" size={16} color={done ? fg : colors.chalk} fill={t.color} />
+        <Text numberOfLines={1} style={[displayFont, { color: fg, fontSize: fs(16), flexShrink: 1 }]}>{t.name.toUpperCase()}</Text>
+      </View>
+      <Icon name={icon} size={30} color={active ? colors.accent : fg} />
+      <Text style={{ color: active ? colors.accent : fg, fontSize: fs(13), fontFamily: Fonts.bodyBold }}>
         {result === 'success' ? 'Anotado' : result === 'fail' ? 'Fallado' : active ? 'Su turno' : 'Espera'}
       </Text>
     </Pressable>
@@ -90,6 +93,6 @@ function AttemptCell({ team, match, result, active, onUndo }: { team: TeamId; ma
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Space.sm },
-  cell: { flex: 1, alignItems: 'center', gap: 4, borderRadius: Radius.lg, paddingBottom: Space.md, borderWidth: 2, overflow: 'hidden' },
-  cellBar: { alignSelf: 'stretch', height: 4, marginBottom: Space.sm },
+  cell: { flex: 1, alignItems: 'center', gap: 6, borderRadius: Radius.lg, paddingVertical: Space.md, borderWidth: 2.5 },
+  cellName: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '90%' },
 });

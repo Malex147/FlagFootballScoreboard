@@ -1,12 +1,12 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 
-import { Radius, Space, tabularNums } from '@/constants/theme';
+import { Fonts, Radius, Space, displayFont, tabularNums } from '@/constants/theme';
 import { eventLabel, eventShort } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { GameEvent, TeamId } from '@/lib/types';
 import { useSettings } from '@/state/settings';
+import { Icon } from './icons';
 import { Txt } from './ui';
 
 interface EventListProps {
@@ -16,6 +16,8 @@ interface EventListProps {
   onDeleteEvent?: (e: GameEvent) => void;
   emptyText?: string;
 }
+
+const periodTitle = (p: string) => p.charAt(0) + p.slice(1).toLowerCase();
 
 /** Play-by-play grouped by period, with a running score on each scoring play. */
 export function EventList({ events, teams, onPressEvent, onDeleteEvent, emptyText = 'Sin jugadas registradas.' }: EventListProps) {
@@ -50,49 +52,47 @@ export function EventList({ events, teams, onPressEvent, onDeleteEvent, emptyTex
     <View style={{ gap: Space.md }}>
       {groups.map((g, gi) => (
         <View key={`${g.period}-${gi}`} style={{ gap: Space.xs }}>
-          <Txt size={11} weight="800" muted caps style={{ marginLeft: Space.xs }}>{g.period}</Txt>
-          <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Txt display size={18}>{periodTitle(g.period)}</Txt>
+          <View style={[styles.group, { backgroundColor: colors.surface }]}>
             {g.items.map((e, i) => {
               const team = teams[e.team];
               const isTimeout = e.type === 'TIMEOUT';
+              const editable = !!onPressEvent && !isTimeout && e.type !== 'OT';
               return (
                 <Pressable
                   key={e.id}
-                  disabled={!onPressEvent || isTimeout || e.type === 'OT'}
+                  disabled={!editable}
                   onPress={() => { haptic('light'); onPressEvent?.(e); }}
                   style={({ pressed }) => [
                     styles.row,
-                    i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+                    i > 0 && { borderTopWidth: 1.5, borderTopColor: colors.border, borderStyle: 'dashed' },
                     pressed && { backgroundColor: colors.surfaceHigh },
                   ]}
                 >
-                  <Text style={[tabularNums, styles.time, { color: colors.textMuted, fontSize: fs(12) }]}>{e.time}</Text>
-                  <View style={[styles.tag, { backgroundColor: isTimeout ? colors.surfaceHigh : team.color }]}>
-                    <Text style={{ color: isTimeout ? colors.textMuted : '#FFFFFF', fontSize: fs(11), fontWeight: '800' }}>
-                      {eventShort(e.type)}
-                    </Text>
+                  <Text style={[displayFont, tabularNums, styles.time, { color: colors.textMuted, fontSize: fs(15) }]}>{e.time}</Text>
+                  <View style={[styles.tag, { backgroundColor: isTimeout ? 'transparent' : team.color, borderColor: isTimeout ? colors.border : colors.chalk }]}>
+                    {isTimeout ? (
+                      <Icon name="timeout" size={14} color={colors.text} />
+                    ) : (
+                      <Text style={[displayFont, { color: '#FFFFFF', fontSize: fs(13) }]}>{eventShort(e.type)}</Text>
+                    )}
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text numberOfLines={1} style={{ color: colors.text, fontSize: fs(14), fontWeight: '700' }}>
+                    <Text numberOfLines={1} style={{ color: colors.text, fontSize: fs(16), fontFamily: Fonts.bodyBold }}>
                       {team.name}
                       {e.playerNumber ? <Text style={{ color: colors.accent }}>{`  #${e.playerNumber}`}</Text> : null}
                     </Text>
-                    <Text numberOfLines={1} style={{ color: colors.textMuted, fontSize: fs(12) }}>
+                    <Text numberOfLines={1} style={{ color: colors.textMuted, fontSize: fs(13), fontFamily: Fonts.body }}>
                       {eventLabel(e.type)}
-                      {onPressEvent && !isTimeout && e.type !== 'OT' && !e.playerNumber ? ' · toca para añadir dorsal' : ''}
+                      {editable && !e.playerNumber ? ' · toca para poner dorsal' : ''}
                     </Text>
                   </View>
                   {running.has(e.id) ? (
-                    <Text style={[tabularNums, { color: colors.text, fontSize: fs(14), fontWeight: '800' }]}>{running.get(e.id)}</Text>
+                    <Text style={[displayFont, tabularNums, { color: colors.text, fontSize: fs(19) }]}>{running.get(e.id)}</Text>
                   ) : null}
                   {onDeleteEvent ? (
-                    <Pressable
-                      hitSlop={8}
-                      accessibilityLabel="Eliminar jugada"
-                      onPress={() => { haptic('medium'); onDeleteEvent(e); }}
-                      style={styles.delete}
-                    >
-                      <Ionicons name="close-circle" size={20} color={colors.textMuted} />
+                    <Pressable hitSlop={8} accessibilityLabel="Borrar jugada" onPress={() => { haptic('medium'); onDeleteEvent(e); }} style={styles.delete}>
+                      <Icon name="trash" size={19} color={colors.textMuted} />
                     </Pressable>
                   ) : null}
                 </Pressable>
@@ -106,9 +106,9 @@ export function EventList({ events, teams, onPressEvent, onDeleteEvent, emptyTex
 }
 
 const styles = StyleSheet.create({
-  group: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  group: { borderRadius: Radius.lg, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md, paddingVertical: Space.sm + 2 },
-  time: { width: 42, fontWeight: '600' },
-  tag: { minWidth: 40, height: 24, borderRadius: Radius.sm - 2, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  delete: { padding: 2 },
+  time: { width: 46 },
+  tag: { minWidth: 44, height: 26, borderRadius: Radius.sm - 2, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  delete: { padding: 4 },
 });
