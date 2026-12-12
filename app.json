@@ -3,7 +3,7 @@
     "name": "FlagFootballScoreboard",
     "slug": "FlagFootballScoreboard",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "flagfootballscoreboard",
     "userInterfaceStyle": "automatic",
@@ -36,7 +36,7 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#0B0F14"
           }
         }
       ]

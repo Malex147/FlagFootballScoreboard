@@ -1,50 +1,33 @@
-# Welcome to your Expo app 👋
+# FlagScore
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Marcador de flag football hecho con Expo (SDK 54) y Expo Router.
 
-## Get started
+## Qué hace
 
-1. Install dependencies
+- Marcador con los dos equipos lado a lado, reloj de juego y posesión.
+- Anotación de TD (+6), conversiones de 1 y 2, y safety (+2), con dorsal opcional.
+- Downs, tiempos muertos por mitad, descanso y prórroga por rondas de conversión.
+- El partido en curso se guarda solo: si cierras la app, sigue donde lo dejaste.
+- Historial de actas con buscador, resumen por equipo, jugada a jugada y compartir.
+- Tema claro/oscuro, tamaño de texto, vibración y pantalla siempre encendida.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Arrancar
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Estructura
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+app/                 Rutas (Expo Router)
+  (tabs)/            Inicio, Historial, Ajustes
+  match.tsx          Pantalla del marcador
+  new-match.tsx      Configurar un partido nuevo
+  acta/[id].tsx      Detalle de un partido guardado
+components/          UI compartida y piezas del marcador
+state/               Estado del partido (reducer) y ajustes, con persistencia
+lib/                 Tipos, formato y haptics
+constants/theme.ts   Paletas, colores de equipo y medidas
+```
