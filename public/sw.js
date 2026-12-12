@@ -26,22 +26,29 @@ self.addEventListener('fetch', (event) => {
 
   // Pages: try the network for updates, fall back to the cached app shell.
   if (req.mode === 'navigate') {
-    event.respondWith(fetch(req).catch(() => caches.match('./index.html').then((r) => r || caches.match('./'))));
+    event.respondWith(networkFirst(req));
     return;
   }
 
   // Everything else: cache first (files are content-hashed), fill the cache on miss.
-  event.respondWith(
-    caches.match(req).then(
-      (cached) =>
-        cached ||
-        fetch(req).then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-    )
-  );
+  event.respondWith(cacheFirst(req));
 });
+
+async function networkFirst(req) {
+  try {
+    return await fetch(req);
+  } catch {
+    return (await caches.match('./index.html')) || (await caches.match('./'));
+  }
+}
+
+async function cacheFirst(req) {
+  const cached = await caches.match(req);
+  if (cached) return cached;
+  const res = await fetch(req);
+  if (res.ok) {
+    const cache = await caches.open(CACHE);
+    await cache.put(req, res.clone());
+  }
+  return res;
+}

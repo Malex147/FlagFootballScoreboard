@@ -2,9 +2,9 @@
 //  - adds the PWA manifest, theme color and Apple icon to index.html
 //  - copies index.html to 404.html so deep links (e.g. /acta/abc) load the app
 //  - writes the file list and a version into the service worker
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
 
 // Run from the project root (npm run build:web does this).
 const dist = path.resolve('dist');
@@ -42,8 +42,8 @@ const files = [];
 const unusedFont = (f) => f.includes('/Fonts/');
 const precache = files.filter((f) => f !== 'sw.js' && f !== '404.html' && !f.endsWith('.map') && !unusedFont(f));
 
-const hash = crypto.createHash('sha1');
-for (const f of precache.sort()) hash.update(f).update(fs.readFileSync(path.join(dist, f)));
+const hash = crypto.createHash('sha256');
+for (const f of [...precache].sort((a, b) => a.localeCompare(b))) hash.update(f).update(fs.readFileSync(path.join(dist, f)));
 const version = hash.digest('hex').slice(0, 10);
 
 const swPath = path.join(dist, 'sw.js');

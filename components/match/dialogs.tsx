@@ -80,8 +80,8 @@ export function ClockDialog({ visible, remaining, onClose, onAdjust, onSet, onEn
   );
 
   const applyMinutes = () => {
-    const m = parseFloat(minutes.replace(',', '.'));
-    if (!isNaN(m) && m >= 0) {
+    const m = Number.parseFloat(minutes.replace(',', '.'));
+    if (!Number.isNaN(m) && m >= 0) {
       onSet(Math.round(m * 60));
       setMinutes('');
     }

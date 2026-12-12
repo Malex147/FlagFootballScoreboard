@@ -49,7 +49,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<Settings>(DEFAULTS);
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       try {
         const [stored, legacyTheme, legacyScale] = await Promise.all([
           AsyncStorage.getItem(KEY),

@@ -29,7 +29,7 @@ export function MatchProvider({ children }: { children: React.ReactNode }) {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    (async () => {
+    void (async () => {
       try {
         const [active, history] = await Promise.all([
           AsyncStorage.getItem(ACTIVE_KEY),
